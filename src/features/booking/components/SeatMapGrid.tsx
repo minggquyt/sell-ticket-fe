@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import iconInfo from '../../../assets/figma/icon-info.svg';
 import stageCurve from '../../../assets/figma/stage-curve.svg';
+
 import type { SeatItem, SeatStatus } from '../../../types/event';
 import {
   compareSeatRows,
@@ -16,35 +16,47 @@ interface SeatVisualStyle {
   fontWeight: number;
 }
 
-const SEAT_STYLES: Record<SeatStatus | 'SELECTED', SeatVisualStyle> = {
+const SEAT_STYLES: Record<SeatStatus | 'SELECTED' | 'MY_HELD' | 'OTHER_HELD', SeatVisualStyle> = {
   AVAILABLE: {
-    bg: '#29344b',
-    border: '#62718e',
-    color: '#e0e7f5',
-    fontWeight: 500,
+    bg: '#16a34a',
+    border: '#86efac',
+    color: '#052e16',
+    fontWeight: 700,
   },
   SOLD: {
-    bg: '#222737',
-    border: '#343c51',
-    color: '#adb6cb',
-    fontWeight: 500,
+    bg: '#64748b',
+    border: '#94a3b8',
+    color: '#f8fafc',
+    fontWeight: 700,
   },
   RESERVED: {
-    bg: '#523b24',
-    border: '#8a673f',
-    color: '#ffcf95',
+    bg: '#f97316',
+    border: '#fdba74',
+    color: '#431407',
     fontWeight: 700,
   },
   PAYMENT_PROCESSING: {
-    bg: '#373872',
-    border: '#696bc1',
-    color: '#e0e0ff',
+    bg: '#7c3aed',
+    border: '#c4b5fd',
+    color: '#ffffff',
     fontWeight: 700,
   },
   SELECTED: {
     bg: '#ec4899',
-    border: '#ec4899',
+    border: '#ffd1e7',
     color: '#190e1c',
+    fontWeight: 700,
+  },
+  MY_HELD: {
+    bg: '#2563eb',
+    border: '#93c5fd',
+    color: '#eff6ff',
+    fontWeight: 700,
+  },
+  OTHER_HELD: {
+    bg: '#ea580c',
+    border: '#fdba74',
+    color: '#431407',
     fontWeight: 700,
   },
 };
@@ -123,30 +135,6 @@ export function SeatMapGrid({
         <h3 style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: '29px' }}>
           Chọn vị trí của bạn
         </h3>
-        <span
-          className="badge"
-          style={{ backgroundColor: '#27294d', color: '#c6c7ff' }}
-        >
-          SƠ ĐỒ NHÀ HÁT
-        </span>
-      </div>
-
-      {/* Info strip */}
-      <div
-        style={{
-          backgroundColor: 'var(--indigo-bg)',
-          borderLeft: '2px solid var(--indigo-border)',
-          borderRadius: 9,
-          padding: '11px 14px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 11,
-        }}
-      >
-        <img src={iconInfo} alt="" width={18} height={18} />
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--indigo-text)' }}>
-          Chế độ Seat-based • Tối đa {MAX_TICKETS_PER_SESSION} ghế/phiên
-        </span>
       </div>
 
       {/* Stage curve */}
@@ -188,11 +176,12 @@ export function SeatMapGrid({
           color: 'var(--text-secondary)',
         }}
       >
-        <LegendItem bg="#29344b" border="#abb4ca" label="Ghế trống" />
-        <LegendItem bg="#242736" border="#929cb4" label="Đã bán" />
-        <LegendItem bg="#523b24" border="#ffcb84" label="Đang giữ chỗ" />
-        <LegendItem bg="#373872" border="#c6c7ff" label="Đang thanh toán" />
-        <LegendItem bg="#ec4899" border="#ff82bd" label="Đang chọn" />
+        <LegendItem bg="#16a34a" border="#86efac" label="Ghế trống" />
+        <LegendItem bg="#64748b" border="#94a3b8" label="Đã bán" />
+        <LegendItem bg="#2563eb" border="#93c5fd" label="Ghế tôi đang giữ" />
+        <LegendItem bg="#ea580c" border="#fdba74" label="Người khác đang giữ" />
+        <LegendItem bg="#7c3aed" border="#c4b5fd" label="Đang thanh toán" />
+        <LegendItem bg="#ec4899" border="#ffd1e7" label="Đang chọn" />
       </div>
 
       {/* Seat Grid with horizontal scroll support for large venues */}
@@ -271,9 +260,20 @@ export function SeatMapGrid({
                     seat.reserved_by === currentUserId &&
                     seat.status === 'RESERVED');
 
-                const visualKey: SeatStatus | 'SELECTED' = isSelected
+                const isOtherHeld =
+                  seat.status === 'RESERVED' && !isMineHeld;
+
+                const visualKey:
+                  | SeatStatus
+                  | 'SELECTED'
+                  | 'MY_HELD'
+                  | 'OTHER_HELD' = isSelected
                   ? 'SELECTED'
-                  : seat.status;
+                  : isMineHeld
+                    ? 'MY_HELD'
+                    : isOtherHeld
+                      ? 'OTHER_HELD'
+                      : seat.status;
                 const style = SEAT_STYLES[visualKey];
 
                 const clickable =
@@ -386,7 +386,7 @@ export function SeatMapGrid({
       </div>
 
       <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>
-        Hiển thị {rows.length > 0 ? `hàng ${rows[0]}–${rows[rows.length - 1]}` : 'sơ đồ ghế'}. Hỗ trợ nhãn hàng AA–ZZ khi mở rộng.
+        {/* Range hint removed per UI requirements. */}
       </p>
     </div>
   );

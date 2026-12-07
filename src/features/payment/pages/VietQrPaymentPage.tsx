@@ -46,16 +46,14 @@ export function VietQrPaymentPage() {
   const [showCancelModal, setShowCancelModal] = useState(false);
 
   const countdownTarget =
-    order?.status === 'PAYMENT_PROCESSING'
-      ? order.phase === 'CONFIRMING'
-        ? order.confirmUntil || order.expiresAt
-        : order.expiresAt
-      : null;
+    order?.status === 'PAYMENT_PROCESSING' ? order.expiresAt : null;
 
   const { formatted: countdownFormatted, isExpired } = useCountdown(
     countdownTarget,
     () => {
-      void syncStatusOnly();
+      void cancelOrder().then((cancelled) => {
+        if (!cancelled) void syncStatusOnly();
+      });
     }
   );
 
@@ -137,7 +135,6 @@ export function VietQrPaymentPage() {
   }
 
   const isProcessing = order.status === 'PAYMENT_PROCESSING';
-  const isConfirming = isProcessing && order.phase === 'CONFIRMING';
   const statusMeta = ORDER_STATUS_META[order.status];
   const bankMeta = findBankByBin(order.paymentInfo?.bin);
   const seatsSummary =
@@ -253,11 +250,7 @@ export function VietQrPaymentPage() {
                 </span>
               </div>
               <span style={{ fontSize: 11, fontWeight: 500, color: '#ffcb84' }}>
-                {isConfirming
-                  ? 'Đang đối soát giao dịch'
-                  : isExpired
-                    ? 'Đang kiểm tra hết hạn...'
-                    : 'Thời gian còn lại'}
+                {isExpired ? 'Đã hết thời gian thanh toán' : 'Thời gian còn lại'}
               </span>
             </div>
           ) : (
@@ -499,9 +492,9 @@ export function VietQrPaymentPage() {
               }}
             >
               <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-secondary)' }}>
-                {isConfirming
-                  ? 'Hệ thống đang xác nhận giao dịch thanh toán của bạn...'
-                  : 'Đang chờ nhận chuyển khoản qua VietQR'}
+                {isProcessing
+                  ? 'Đang chờ nhận chuyển khoản qua VietQR'
+                  : 'Đang xử lý đơn hàng'}
               </span>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -516,13 +509,9 @@ export function VietQrPaymentPage() {
                 <button
                   type="button"
                   className="btn btn-danger-soft btn-sm"
-                  disabled={isCancelling || isConfirming}
+                  disabled={isCancelling}
                   onClick={() => setShowCancelModal(true)}
-                  title={
-                    isConfirming
-                      ? 'Không thể hủy đơn khi hệ thống đang đối soát giao dịch'
-                      : 'Hủy đơn hàng'
-                  }
+                  title="Hủy đơn hàng"
                 >
                   {isCancelling ? 'Đang hủy...' : 'Hủy'}
                 </button>

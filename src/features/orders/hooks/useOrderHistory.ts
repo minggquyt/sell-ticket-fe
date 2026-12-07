@@ -26,7 +26,21 @@ export function useOrderHistory() {
         const tb = Date.parse(b.createdAt || '') || 0;
         return tb - ta;
       });
-      setOrders(sorted);
+      setOrders(
+        sorted.map((order) => {
+          const itemTotal = (order.items || []).reduce(
+            (sum, item) => sum + (Number(item.price) || 0),
+            0
+          );
+          return {
+            ...order,
+            totalAmount:
+              Number(order.totalAmount) > 0
+                ? Number(order.totalAmount)
+                : itemTotal,
+          };
+        })
+      );
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);

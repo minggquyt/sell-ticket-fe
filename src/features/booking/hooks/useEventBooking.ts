@@ -64,12 +64,23 @@ export function useEventBooking(eventId: string | undefined) {
 
       if (found.event_type === 'ZONE_BASED') {
         const zoneList = await eventService.getEventZones(found.id);
-        setZones(zoneList);
+        setZones(
+          zoneList.map((zone) => ({
+            ...zone,
+            price: Number(zone.price) || 0,
+            available_count: Number(zone.available_count) || 0,
+            total_count: Number(zone.total_count) || 0,
+          }))
+        );
         setSeats([]);
       } else {
         const seatList = await eventService.getEventSeats(found.id);
         setSeats(seatList);
-        setZones([]);
+        setSelectedSeatIds((prev) =>
+          prev.filter((seatId) =>
+            seatList.some((seat) => seat.id === seatId && seat.status === 'AVAILABLE')
+          )
+        );
       }
     } catch (err) {
       if (err instanceof ApiError) {
@@ -87,10 +98,20 @@ export function useEventBooking(eventId: string | undefined) {
     try {
       if (event.event_type === 'ZONE_BASED') {
         const zoneList = await eventService.getEventZones(event.id);
-        setZones(zoneList);
+        setZones(zoneList.map((zone) => ({
+          ...zone,
+          price: Number(zone.price) || 0,
+          available_count: Number(zone.available_count) || 0,
+          total_count: Number(zone.total_count) || 0,
+        })));
       } else {
         const seatList = await eventService.getEventSeats(event.id);
         setSeats(seatList);
+        setSelectedSeatIds((prev) =>
+          prev.filter((seatId) =>
+            seatList.some((seat) => seat.id === seatId && seat.status === 'AVAILABLE')
+          )
+        );
       }
     } catch {
       // Ignore silent refresh error
@@ -103,6 +124,14 @@ export function useEventBooking(eventId: string | undefined) {
       void refreshActiveSession();
     }
   }, [loadData, isAuthenticated, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!eventId || !event) return;
+    const pollTimer = window.setInterval(() => {
+      void reloadDetailsOnly();
+    }, 2500);
+    return () => window.clearInterval(pollTimer);
+  }, [eventId, event, reloadDetailsOnly]);
 
   const isBlockedByOtherEvent = Boolean(
     activeSession && eventId && activeSession.eventId !== eventId

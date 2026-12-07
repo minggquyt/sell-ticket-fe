@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import fallbackDemRucRo from '../../../assets/figma/event-dem-ruc-ro.png';
 import fallbackSaigonCourt from '../../../assets/figma/event-saigon-court.png';
 import fallbackSongDem from '../../../assets/figma/event-song-dem.png';
@@ -32,6 +33,8 @@ export function EventCard({
 }) {
   const coverUrl = resolveEventCover(event, index);
   const isZone = event.event_type === 'ZONE_BASED';
+  const navigate = useNavigate();
+  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <article
@@ -41,7 +44,15 @@ export function EventCard({
         flexDirection: 'column',
         overflow: 'hidden',
         borderRadius: 14,
+        cursor: 'pointer',
+        transition: 'transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease',
+        borderColor: isHovered ? 'var(--pink-500)' : undefined,
+        transform: isHovered ? 'translateY(-3px)' : 'translateY(0)',
+        boxShadow: isHovered ? '0 12px 28px rgba(0, 0, 0, 0.28)' : undefined,
       }}
+      onClick={() => navigate(`/events/${event.id}`)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <div
         style={{

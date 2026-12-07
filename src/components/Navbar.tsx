@@ -428,27 +428,35 @@ export function Navbar() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => navigate('/profile')}
-                    >
-                      Hồ sơ &amp; Ngân hàng hoàn tiền
-                    </button>
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => navigate('/orders')}
-                    >
-                      Lịch sử đặt vé
-                    </button>
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      onClick={() => navigate('/admin')}
-                    >
-                      Cổng Quản trị (Admin)
-                    </button>
+                    {user?.role === 'CUSTOMER' && (
+                      <>
+                        <button
+                          type="button"
+                          className="dropdown-item"
+                          onClick={() => navigate('/profile')}
+                        >
+                          Hồ sơ &amp; Ngân hàng hoàn tiền
+                        </button>
+                        <button
+                          type="button"
+                          className="dropdown-item"
+                          onClick={() => navigate('/orders')}
+                        >
+                          Lịch sử đặt vé
+                        </button>
+                      </>
+                    )}
+
+                    {user?.role === 'ADMIN' && (
+                      <button
+                        type="button"
+                        className="dropdown-item"
+                        onClick={() => navigate('/admin')}
+                      >
+                        Cổng Quản trị (Admin)
+                      </button>
+                    )}
+
                     <div
                       style={{
                         height: 1,

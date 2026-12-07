@@ -1,4 +1,3 @@
-import iconInfo from '../../../assets/figma/icon-info.svg';
 import type { SessionSeat } from '../../../types/booking';
 import type { ZoneItem } from '../../../types/event';
 import { formatCurrencyVnd } from '../../../utils/format';
@@ -50,29 +49,6 @@ export function ZoneSelector({
         <h3 style={{ margin: 0, fontSize: 22, fontWeight: 700, lineHeight: '29px' }}>
           Hạng vé đang mở bán
         </h3>
-        <span
-          className="badge"
-          style={{ backgroundColor: '#27294d', color: '#c6c7ff' }}
-        >
-          PHÂN BỔ TỰ ĐỘNG
-        </span>
-      </div>
-
-      <div
-        style={{
-          backgroundColor: 'var(--indigo-bg)',
-          borderLeft: '2px solid var(--indigo-border)',
-          borderRadius: 9,
-          padding: '11px 14px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 11,
-        }}
-      >
-        <img src={iconInfo} alt="" width={18} height={18} />
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--indigo-text)' }}>
-          Chế độ Zone-based • Tối đa {MAX_TICKETS_PER_SESSION} vé/phiên
-        </span>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -220,10 +196,7 @@ export function ZoneSelector({
                 }}
               >
                 <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-secondary)' }}>
-                  Sức chứa: {zone.total_count} &nbsp;·&nbsp; Còn {zone.available_count} vé
-                </span>
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--indigo-text)' }}>
-                  Tự động phân bổ ghế
+                  Còn {zone.available_count}/{zone.total_count} vé
                 </span>
               </div>
             </div>
