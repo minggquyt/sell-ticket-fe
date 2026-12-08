@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { eventService } from '../../../services/eventService';
 import { ApiError } from '../../../types/api';
 import type { EventFilterState, EventItem } from '../../../types/event';
+import { normalizeSearchText } from '../../../utils/format';
 
 export function useEventsExplore() {
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -57,10 +58,12 @@ export function useEventsExplore() {
   }, [events]);
 
   const filteredEvents = useMemo(() => {
-    const q = filters.search.trim().toLowerCase();
+    const q = normalizeSearchText(filters.search);
     return events.filter((ev) => {
       if (q) {
-        const hay = `${ev.title} ${ev.location} ${ev.city ?? ''} ${ev.category ?? ''}`.toLowerCase();
+        const hay = normalizeSearchText(
+          `${ev.title} ${ev.location} ${ev.city ?? ''} ${ev.category ?? ''}`,
+        );
         if (!hay.includes(q)) return false;
       }
       if (filters.city && (ev.city || '').trim() !== filters.city) {
