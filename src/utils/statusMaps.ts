@@ -1,3 +1,4 @@
+import type { AdminTicketStatus } from '../types/admin';
 import type { OrderStatus } from '../types/order';
 import type { SeatStatus } from '../types/event';
 
@@ -53,6 +54,15 @@ export const SEAT_STATUS_LABELS: Record<SeatStatus, string> = {
   RESERVED: 'Đang giữ chỗ',
   PAYMENT_PROCESSING: 'Đang thanh toán',
   SOLD: 'Đã bán',
+};
+
+/** Ticket status badges for the admin ticket table (api-schema §5.1). */
+export const ADMIN_TICKET_STATUS_META: Record<AdminTicketStatus, StatusBadgeStyle> = {
+  paid: { label: 'Đã thanh toán', bg: '#17372f', color: '#9ff1bd' },
+  cancelled: { label: 'Đã hủy', bg: '#40232d', color: '#ffb7bf' },
+  refund_pending: { label: 'Chờ hoàn tiền', bg: '#462f20', color: '#ffcb84' },
+  refunded: { label: 'Đã hoàn tiền', bg: '#17373e', color: '#a9e8ea' },
+  processing: { label: 'Đang xử lý', bg: '#28294f', color: '#c6c7ff' },
 };
 
 export interface BankDirectoryItem {

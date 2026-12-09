@@ -138,20 +138,23 @@ export function Navbar() {
             overflowX: 'auto',
           }}
         >
-          <Link
-            to="/events"
-            style={{
-              fontWeight: 600,
-              fontSize: 14,
-              lineHeight: '19px',
-              whiteSpace: 'nowrap',
-              color: isExploreActive ? 'var(--pink-300)' : 'var(--text-muted)',
-            }}
-          >
-            Khám phá Sự kiện
-          </Link>
+          {/* Customer nav is hidden for ADMIN: admin sees only the admin area. */}
+          {user?.role !== 'ADMIN' && (
+            <Link
+              to="/events"
+              style={{
+                fontWeight: 600,
+                fontSize: 14,
+                lineHeight: '19px',
+                whiteSpace: 'nowrap',
+                color: isExploreActive ? 'var(--pink-300)' : 'var(--text-muted)',
+              }}
+            >
+              Khám phá Sự kiện
+            </Link>
+          )}
 
-          {isAuthenticated && (
+          {isAuthenticated && user?.role === 'CUSTOMER' && (
             <Link
               to="/orders"
               style={{

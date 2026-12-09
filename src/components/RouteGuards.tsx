@@ -29,7 +29,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 }
 
 export function GuestOnlyRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isBootstrapping } = useAuth();
+  const { isAuthenticated, isBootstrapping, user } = useAuth();
 
   if (isBootstrapping) {
     return (
@@ -40,7 +40,31 @@ export function GuestOnlyRoute({ children }: { children: ReactNode }) {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/events" replace />;
+    // ADMIN never lands on customer pages (prompt: admin sees only the
+    // admin area); CUSTOMER returns to event discovery.
+    return <Navigate to={user?.role === 'ADMIN' ? '/admin' : '/events'} replace />;
+  }
+
+  return <>{children}</>;
+}
+
+/**
+ * Blocks ADMIN from customer pages: an admin opening /events, /orders,
+ * /profile or /payment directly is sent to the admin area instead.
+ */
+export function AdminRedirect({ children }: { children: ReactNode }) {
+  const { isAuthenticated, isBootstrapping, user } = useAuth();
+
+  if (isBootstrapping) {
+    return (
+      <div className="app-main">
+        <LoadingState label="Đang kiểm tra quyền truy cập..." />
+      </div>
+    );
+  }
+
+  if (isAuthenticated && user?.role === 'ADMIN') {
+    return <Navigate to="/admin" replace />;
   }
 
   return <>{children}</>;

@@ -59,6 +59,30 @@ export function formatEventDateShort(isoDate?: string | null): string {
   return `${hh}:${min} · ${dd}/${mm}/${yyyy}`;
 }
 
+/**
+ * Figma admin tables (Frame 14): "19/12/2026 19:30 – Thứ Bảy".
+ */
+export function formatAdminEventDate(isoDate?: string | null): string {
+  if (!isoDate) return 'Đang cập nhật';
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return isoDate;
+
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  return `${dd}/${mm}/${yyyy} ${hh}:${min} – ${WEEKDAYS_VI[date.getDay()]}`;
+}
+
+/** Masks a bank account number to its last 4 digits: "•••• 4826" (Frame 18/19). */
+export function maskBankAccountNo(accNo?: string | null): string {
+  if (!accNo) return '—';
+  const clean = accNo.replace(/\s+/g, '');
+  if (clean.length <= 4) return clean;
+  return `•••• ${clean.slice(-4)}`;
+}
+
 export function formatOrderCreatedAt(isoDate?: string | null): string {
   if (!isoDate) return '—';
   const date = new Date(isoDate);
@@ -87,6 +111,24 @@ export function normalizeAccountName(input: string): string {
     .replace(/Đ/g, 'D')
     .toUpperCase()
     .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Normalizes text for Vietnamese search: NFD + strip combining marks +
+ * đ/Đ → d, lowercased. Both the query and the searched text must go
+ * through this before `includes`, otherwise the same word can miss:
+ * "Hội" stored as precomposed U+1ED9 (ộ) does NOT match "Hội" typed as
+ * decomposed o + U+0323 + U+0302, even though they render identically.
+ * As a bonus, typing without diacritics ("Hoi") also finds "Hội".
+ */
+export function normalizeSearchText(input: string): string {
+  return input
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
     .trim();
 }
 
